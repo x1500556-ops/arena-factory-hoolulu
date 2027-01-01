@@ -22,7 +22,26 @@ Command center: **http://localhost:8080**
 ```bash
 python -m factory tick      # one pipeline cycle
 python -m factory status    # KPIs + open pings
+python -m factory gitintel .  # meta git intelligence → DFY monitoring brief (.md + .json)
+python -m factory mri .       # GIT-MRI final say: MRI-PASS / MRI-REVIEW / MRI-FAIL (exit 0/1/2)
+python -m factory rag "ping policy"   # offline cited retrieval over the factory corpus
+python -m factory dag spec.json       # run a JSON DAG pipeline (topo order, cycle detection)
+python -m factory ocr scan.png        # OCR with honest fallback (tesseract, sidecar, or report)
 ```
+
+## Monorepo
+
+The factory is the monorepo. The **X series** lives in `apps/` (imported via
+`git subtree --squash`):
+
+- [`apps/x-it`](apps/x-it) — X-IT: Personal AI Computer Assistant (Next.js) — the cockpit
+- [`apps/x-ist`](apps/x-ist) — x ist: opportunity pipeline dashboard
+- [`apps/x-actly`](apps/x-actly) — x actly: retention tracker
+
+See [docs/MONOREPO.md](docs/MONOREPO.md) for layout + how to pull upstream
+updates, and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full
+architecture (RAG+DAG reasoning stack, git intelligence, OCR, Muse pillars,
+Gemini lane, Tailscale/VPS exposure plan, honest status of every component).
 
 No API key required. The factory runs fully offline with the local generator. Optional LLM keys live in `.env.example`.
 
