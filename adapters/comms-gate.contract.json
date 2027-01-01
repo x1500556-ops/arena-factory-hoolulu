@@ -1,0 +1,14 @@
+{
+  "name": "comms-gate-outbox",
+  "kind": "external-mcp",
+  "maps_to": { "internal_tool": null, "reason": "There is NO internal send tool by design. This adapter exists to normalize DRAFTS only." },
+  "input_normalization": "{channel: telegram|email|whatsapp|sms, to, body} -> draft object in the outbox, never delivered",
+  "output_normalization": "{draft_id, channel, to, body, status: 'awaiting_manual_tap'}",
+  "requires_env": ["GATE_MODE", "SQL_SSOT_PATH"],
+  "side_effects": "writes drafts to the SQL outbox only",
+  "rsis808": "MANDATORY. GATE_MODE must remain RSIS808_MANUAL_TAP. An agent may draft; only the operator taps to send.",
+  "sends": false,
+  "spends": false,
+  "hard_rule": "Any code path that sends through this adapter without a recorded operator tap is a critical defect — file it as a security issue, freeze the module, rotate tokens.",
+  "status": "CONTRACT WRITTEN — UNVERIFIED against the live Termux module. Draft-only behavior must be confirmed on-device."
+}

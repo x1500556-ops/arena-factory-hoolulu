@@ -1,0 +1,39 @@
+{
+  "_comment": "Hardened template of the Termux MCP modules. Placeholders only — no real paths, no secrets. Copy to your MCP client's config and fill in absolute paths. See docs/ARCHITECTURE.md section 11.",
+  "mcpServers": {
+    "vision808-local-ocr": {
+      "command": "/opt/factory/venvs/vision808/bin/python3",
+      "args": ["/opt/factory/modules/vision808_mcp.py"],
+      "env": {
+        "OFFLINE_FALLBACK": "true",
+        "OUTBOX_DIR": "/opt/factory/vault/vision-out",
+        "GEMINI_API_KEY": ""
+      }
+    },
+    "phone-hands-adb": {
+      "command": "node",
+      "args": ["/opt/factory/modules/phone-mcp-server/build/index.js"],
+      "env": {
+        "ADB_APPROVAL_REQUIRED": "true"
+      }
+    },
+    "pc-emulator-bridge": {
+      "command": "npx",
+      "args": ["-y", "@wonderwhy-er/desktop-commander"],
+      "env": {
+        "DISPLAY": ":1",
+        "VNC_BIND": "tailscale0"
+      }
+    },
+    "comms-gate-outbox": {
+      "command": "/opt/factory/venvs/commsgate/bin/python3",
+      "args": ["/opt/factory/modules/comms_gate_mcp.py"],
+      "env": {
+        "GATE_MODE": "RSIS808_MANUAL_TAP",
+        "SQL_SSOT_PATH": "/opt/factory/vault/ssot.db",
+        "SQL_WAL": "true",
+        "OUTBOX_ENCRYPTED": "true"
+      }
+    }
+  }
+}

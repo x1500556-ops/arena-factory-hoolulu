@@ -1,0 +1,147 @@
+{
+  "id": "spine808",
+  "name": "SPINE808 \u2014 Frozen Superagent Core",
+  "version": "1.0.0",
+  "frozen": true,
+  "frozen_since": "2027-01-01",
+  "operator": "Xavier Hoolulu",
+  "org": "XKSH808 Digital Services Hawaii",
+  "parent": "arena-factory-hoolulu",
+  "doctrine": "Green = governed core services. Gold = interchangeable X-IT modules. Dashed = logical module connection. The core is frozen; modules are hot-swappable. External MCP servers require adapters.",
+  "core": [
+    {
+      "id": "PINCHY",
+      "role": "Mission router",
+      "tier": "green",
+      "status": "IMPLEMENTED",
+      "maps_to": [
+        "factory/dag.py"
+      ],
+      "notes": "DagRunner dispatches missions to modules in topological order; a failed module skips its dependents loudly, never silently. One mission = one DAG spec (JSON, in-repo, diffable)."
+    },
+    {
+      "id": "TEAMS6_24",
+      "role": "6 teams / 24 departments \u2014 org structure",
+      "tier": "green",
+      "status": "SPEC",
+      "maps_to": [
+        "factory/agents.py"
+      ],
+      "notes": "Current roster (Kai/Echo/Cass/Pono/Aloha/Watch) is the seed of the structure. Team/department assignment is a manifest concern \u2014 add it here before scaling beyond 6 agents. Do not scale the org faster than the gates (RSIS808) can govern."
+    },
+    {
+      "id": "RSIS808",
+      "role": "Proof + gates",
+      "tier": "green",
+      "status": "IMPLEMENTED",
+      "maps_to": [
+        "core/FROZEN_CONTRACT.json",
+        "factory/escalation.py",
+        "factory/gitmri.py",
+        "config/mcp.io.contract.json"
+      ],
+      "notes": "Human-tap proof gate (RSIS808_MANUAL_TAP): money decisions stay HIGH/CRITICAL ping-only. GIT-MRI is the merge/ship verdict. No agent self-promotes a ping; no module ships unsigned."
+    },
+    {
+      "id": "VAULT808",
+      "role": "Memory",
+      "tier": "green",
+      "status": "IMPLEMENTED",
+      "maps_to": [
+        "factory/rag.py",
+        "factory/vault.py",
+        "factory/db.py",
+        "docs/VAULT.md"
+      ],
+      "notes": "SQLite factory state + TF-IDF cited retrieval over docs and the Obsidian vault (rag --root). OFFLINE_FALLBACK: memory works with no network and no API keys."
+    },
+    {
+      "id": "BOOMERANG",
+      "role": "Receipts",
+      "tier": "green",
+      "status": "IMPLEMENTED",
+      "maps_to": [
+        "factory/db.py (events table)",
+        "factory/gitintel.py",
+        "factory/vault.py"
+      ],
+      "notes": "Every run emits a receipt: pipeline actions -> events table; repo/vault scans -> .data/reports/*.json. A receipt is proof-of-work, not proof-of-payment \u2014 BOOMERANG never authorizes delivery."
+    },
+    {
+      "id": "MCPIO",
+      "role": "Tool contracts",
+      "tier": "green",
+      "status": "IMPLEMENTED",
+      "maps_to": [
+        "config/mcp.io.contract.json",
+        "config/mcp.servers.example.json"
+      ],
+      "notes": "Defines permitted tool inputs and outputs. External MCP servers REQUIRE adapters (adapters/*.contract.json, all written, UNVERIFIED against live services). No wildcard tools. Sending is always manual-tap. Local tools also speak MCP over stdio (factory/mcp_server.py)."
+    }
+  ],
+  "modules": [
+    {
+      "id": "X-IT",
+      "role": "Cockpit host \u2014 the frozen core runs here",
+      "clone_of": null,
+      "tier": "gold",
+      "status": "IMPORTED",
+      "maps_to": [
+        "apps/x-it"
+      ],
+      "notes": "Next.js workbench (chat, sandbox, approvals, audit). The X-IT series apps are the client-facing faces of the same core."
+    },
+    {
+      "id": "X-IST",
+      "role": "GitMCP clone \u2014 git docs over MCP",
+      "clone_of": "GitMCP",
+      "tier": "gold",
+      "status": "IMPORTED; GitMCP role implemented",
+      "maps_to": [
+        "apps/x-ist",
+        "factory/gitmcp.py"
+      ],
+      "notes": "Imported as X-series pipeline dashboard. GitMCP clone contract implemented as factory/gitmcp.py (docs index/read/llms.txt over MCP)."
+    },
+    {
+      "id": "X-ACTLY",
+      "role": "GitReverse clone \u2014 retention / reverse-engineering",
+      "clone_of": "GitReverse",
+      "tier": "gold",
+      "status": "IMPORTED; GitReverse role implemented",
+      "maps_to": [
+        "apps/x-actly",
+        "factory/gitreverse.py"
+      ],
+      "notes": "Imported as retention tracker. GitReverse clone implemented as factory/gitreverse.py (backwards commit archaeology -> narrative)."
+    },
+    {
+      "id": "X-EDUS",
+      "role": "GitIngest clone \u2014 ingest a repo into the vault/corpus",
+      "clone_of": "GitIngest",
+      "tier": "gold",
+      "status": "BUILT (factory module); native app NOT FOUND",
+      "maps_to": [
+        "factory/gitingest.py"
+      ],
+      "notes": "GitIngest clone implemented as factory/gitingest.py (tree + fenced file digest, byte-capped). No x-edus repo exists in either account \u2014 if built, it lands in apps/ later."
+    },
+    {
+      "id": "X-PERT",
+      "role": "GitDiagram clone \u2014 diagrams of a repo's structure",
+      "clone_of": "GitDiagram",
+      "tier": "gold",
+      "status": "BUILT (factory module); native app NOT FOUND",
+      "maps_to": [
+        "factory/gitdiagram.py"
+      ],
+      "notes": "GitDiagram clone implemented as factory/gitdiagram.py (import graph -> Mermaid). No x-pert repo exists in either account \u2014 if built, it lands in apps/ later."
+    }
+  ],
+  "connection_rules": [
+    "Dashed lines between a module and the core are LOGICAL connections \u2014 they become real only via an MCP IO adapter (config/mcp.io.contract.json).",
+    "A module may be swapped (X-IST v2, X-PERT v1) without touching PINCHY/RSIS808/VAULT808, provided its contract file ships in the same PR.",
+    "Anything that can spend money, send a message, or mark a payment complete is RSIS808-gated: manual tap by the operator, HIGH/CRITICAL ping only."
+  ],
+  "change_policy": "Frozen. Changes require a PR titled 'SPINE808: ...' with explicit operator approval; the frozen contract (core/FROZEN_CONTRACT.json) cannot be edited in the same PR."
+}

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 
 from factory.config import CONTRACT
@@ -63,10 +64,30 @@ for row in CONTRACT["catalog"]:
     assert row["sku"] in OFFERS, row["sku"]
 
 
-PAYMENT_INSTRUCTIONS = (
-    "Cash App $xksh808dsh · PayPal xksh808dsh@gmail.com · "
-    "Telegram @xksh808 for receipt. Delivery starts after Xavier verifies payment."
-)
+def _payment_instructions() -> str:
+    """Payment handles come from the environment, never from source control.
+
+    Set FACTORY_PAYMENT_INSTRUCTIONS (full line) or the individual handles
+    in .env. The public repo ships placeholders only.
+    """
+    raw = os.environ.get("FACTORY_PAYMENT_INSTRUCTIONS")
+    if raw and raw.strip():
+        return raw.strip()
+    parts = []
+    if os.environ.get("CASHAPP_HANDLE"):
+        parts.append(f"Cash App {os.environ['CASHAPP_HANDLE']}")
+    if os.environ.get("PAYPAL_HANDLE"):
+        parts.append(f"PayPal {os.environ['PAYPAL_HANDLE']}")
+    if os.environ.get("TELEGRAM_HANDLE"):
+        parts.append(f"Telegram {os.environ['TELEGRAM_HANDLE']}")
+    prefix = (" · ".join(parts) + " · ") if parts else ""
+    return (
+        f"{prefix}Receipt to your operator for manual verification. "
+        "Delivery starts after payment is human-verified — agents cannot mark it complete."
+    )
+
+
+PAYMENT_INSTRUCTIONS = _payment_instructions()
 
 PLATFORMS = (
     "instagram",

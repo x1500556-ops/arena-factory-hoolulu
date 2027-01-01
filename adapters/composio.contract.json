@@ -1,0 +1,14 @@
+{
+  "name": "composio",
+  "kind": "external-mcp",
+  "maps_to": { "internal_tool": null, "reason": "SaaS tool broker; monorepo consumes drafts, never direct sends/spends." },
+  "input_normalization": "{tool, args} -> checked against COMPOSIO_ALLOWED_TOOLS allow-list; reject tools not listed",
+  "output_normalization": "{tool, status, result_ref} — send-capable tools return status 'draft_awaiting_tap'",
+  "requires_env": ["COMPOSIO_API_KEY", "COMPOSIO_ALLOWED_TOOLS"],
+  "side_effects": "only what the allow-list permits; send/spend tools may produce drafts, never completions",
+  "rsis808": "any tool that sends mail, posts, or moves money returns drafts for the operator tap; completion requires RSIS808 evidence",
+  "sends": false,
+  "spends": false,
+  "hard_rule": "COMPOSIO_ALLOWED_TOOLS empty = adapter refuses to load. No wildcard toolsets.",
+  "status": "CONTRACT WRITTEN — UNVERIFIED. Needs COMPOSIO_API_KEY and an explicit allow-list before first call."
+}
