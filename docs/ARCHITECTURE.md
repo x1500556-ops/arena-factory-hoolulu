@@ -25,7 +25,8 @@ design, not code. Nothing here fakes completeness.
 | Meta git intelligence + DFY monitoring brief (`factory/gitintel.py`) | **IMPLEMENTED + TESTED** | `tests/test_gitintel.py` |
 | GIT-MRI final-say verdict (`factory/gitmri.py`) | **IMPLEMENTED + TESTED** | `tests/test_gitintel.py` |
 | OCR scanning with honest fallback (`factory/ocr.py`) | **IMPLEMENTED + TESTED** | `tests/test_ocr.py` |
-| CI for this repo (`.github/workflows/ci.yml`) | **IMPLEMENTED** | runs pytest on push/PR |
+| VAULT-INTEL + vault-rooted RAG (`factory/vault.py`, `rag --root`) | **IMPLEMENTED + TESTED** | `tests/test_vault.py` · `docs/VAULT.md` |
+| CI for this repo (`.github/workflows/ci.yml`) | **IMPLEMENTED** | runs pytest on push/PR; `git mri .` → **MRI-PASS 100/100** |
 | Gemini reasoning + vision bridge | **CONFIGURED (optional, off by default)** | needs `GEMINI_API_KEY`; see §5 |
 | Hermes (`xavierhoolulu13-dotcom/hermes-agent` fork) | **EXTERNAL DEPENDENCY — not vendored** | see §6 |
 | Composio tool broker | **PLANNED** | needs `COMPOSIO_API_KEY`; see §6 |
@@ -202,7 +203,7 @@ Six pillars, each pinned to something that exists or to an explicit gap:
 
 | Pillar | Muse meaning | This system | Status |
 |---|---|---|---|
-| **Memory** | what it knows | RAG corpus (SQLite + docs + OCR outbox); supermemory kept as external option | PARTIAL |
+| **Memory** | what it knows | RAG corpus (SQLite + docs + OCR outbox) + VAULT-INTEL over the Obsidian vault (`factory vault`, `rag --root`) | **IMPLEMENTED (vault path)** |
 | **Understanding** | how it reasons | RAG citations + DAG ordering + gitintel metrics | PARTIAL |
 | **Sense** | what it perceives | OCR inbox, X-IT browser automation, vision bridge (§5) | PARTIAL |
 | **Motion** | what it does | X-IT sandbox tool loop, factory agents, Composibilities via Composio | PARTIAL |
@@ -331,9 +332,8 @@ system supervising itself.
   person's clone.
 - **Data:** OCR outbox and meetings dir are PII by default — encrypt at
   rest on the VPS (e.g., LUKS volume or `gocryptfs`), retention ≤ 90 days.
-- **Repo hygiene debt found by our own MRI:** this repo lacks a LICENSE
-  (MRI-02) — pick MIT or Apache-2.0 and I'll add it; `apps/x-it` carries
-  ~6 MB of committed zips — move to Releases.
+- **Repo hygiene debt found by our own MRI:** LICENSE added (MIT) after operator
+  decision; `apps/x-it` carries ~6 MB of committed zips — move to Releases.
 - **Decision log:** X series imported by `git subtree --squash` (§
   `docs/MONOREPO.md`); superagent not found → not imported; Gemini lane
   optional; Hermes external; Composio allow-listed; Artemis = DAG unless

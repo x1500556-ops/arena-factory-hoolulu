@@ -18,6 +18,7 @@ arena-factory-hoolulu/
 │   ├── x-it/             X-IT — Personal AI Computer Assistant (Next.js, v3.0.0)
 │   ├── x-ist/            x ist — opportunity pipeline dashboard (static)
 │   └── x-actly/          x actly — retention tracker (static)
+├── LICENSE               MIT (operator decision, 2027-01-01)
 ├── config/               Example configs (never real secrets)
 ├── docs/                 Architecture, decisions, runbooks
 ├── tests/                pytest — factory engine + new modules

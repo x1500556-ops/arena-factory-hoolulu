@@ -27,6 +27,8 @@ python -m factory mri .       # GIT-MRI final say: MRI-PASS / MRI-REVIEW / MRI-F
 python -m factory rag "ping policy"   # offline cited retrieval over the factory corpus
 python -m factory dag spec.json       # run a JSON DAG pipeline (topo order, cycle detection)
 python -m factory ocr scan.png        # OCR with honest fallback (tesseract, sidecar, or report)
+python -m factory vault ~/vault       # VAULT-INTEL: orphan/hub/empty-note scan + health score
+python -m factory rag --root ~/vault "question"   # cited answers over your Obsidian vault
 ```
 
 ## Monorepo
