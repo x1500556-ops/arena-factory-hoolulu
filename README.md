@@ -41,9 +41,12 @@ The factory is the monorepo. The **X series** lives in `apps/` (imported via
 - [`apps/x-actly`](apps/x-actly) — x actly: retention tracker
 
 See [docs/MONOREPO.md](docs/MONOREPO.md) for layout + how to pull upstream
-updates, and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full
-architecture (RAG+DAG reasoning stack, git intelligence, OCR, Muse pillars,
-Gemini lane, Tailscale/VPS exposure plan, honest status of every component).
+updates, [docs/SPINE808.md](docs/SPINE808.md) for the **SPINE808 — Frozen
+Superagent Core** (`core/SPINE808.json` + MCP IO tool contracts in
+`config/mcp.io.contract.json`), and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+for the full architecture (RAG+DAG reasoning stack, git intelligence, OCR,
+Muse pillars, Gemini lane, Tailscale/VPS exposure plan, honest status of
+every component).
 
 No API key required. The factory runs fully offline with the local generator. Optional LLM keys live in `.env.example`.
 

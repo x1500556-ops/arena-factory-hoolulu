@@ -26,6 +26,8 @@ design, not code. Nothing here fakes completeness.
 | GIT-MRI final-say verdict (`factory/gitmri.py`) | **IMPLEMENTED + TESTED** | `tests/test_gitintel.py` |
 | OCR scanning with honest fallback (`factory/ocr.py`) | **IMPLEMENTED + TESTED** | `tests/test_ocr.py` |
 | VAULT-INTEL + vault-rooted RAG (`factory/vault.py`, `rag --root`) | **IMPLEMENTED + TESTED** | `tests/test_vault.py` · `docs/VAULT.md` |
+| SPINE808 frozen-core manifest + MCP IO tool contracts | **IMPLEMENTED (spec + guard tests)** | `core/SPINE808.json` · `config/mcp.io.contract.json` · `tests/test_spine808.py` · `docs/SPINE808.md` |
+| Avatar mood-pillar assets (fictional persona) | **CONCEPT IMAGES GENERATED** | `assets/avatar/obsidian-avatar-a.png` (bust) · `assets/avatar/obsidian-avatar-b.png` (wide graph) |
 | CI for this repo (`.github/workflows/ci.yml`) | **IMPLEMENTED** | runs pytest on push/PR; `git mri .` → **MRI-PASS 100/100** |
 | Gemini reasoning + vision bridge | **CONFIGURED (optional, off by default)** | needs `GEMINI_API_KEY`; see §5 |
 | Hermes (`xavierhoolulu13-dotcom/hermes-agent` fork) | **EXTERNAL DEPENDENCY — not vendored** | see §6 |

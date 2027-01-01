@@ -8,6 +8,7 @@ surfaces.
 arena-factory-hoolulu/
 ├── app/                  FastAPI command center (http://localhost:8080)
 ├── core/                 FROZEN_CONTRACT.json — escalation/ping policy (frozen)
+│                         + SPINE808.json — Frozen Superagent Core manifest
 ├── factory/              Python engine: agents, brain, catalog, db, escalation
 │   ├── dag.py            DAG reasoning runner (topo order, cycle detection)
 │   ├── rag.py            Offline cited RAG (TF-IDF + cosine, [n] citations)

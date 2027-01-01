@@ -1,0 +1,100 @@
+{
+  "id": "mcp-io-contract",
+  "version": "1.0.0",
+  "rule": "Defines permitted tool inputs and outputs. External MCP servers require adapters. No wildcard tools. Anything that sends, spends, or verifies money is RSIS808 manual-tap.",
+  "adapters": [
+    {
+      "name": "gitintel-local",
+      "type": "stdio-cli",
+      "maps_to": "python -m factory gitintel <path-or-url> [--out DIR]",
+      "input_schema": {"type": "object", "required": ["target"], "properties": {"target": {"type": "string"}, "out": {"type": "string"}}},
+      "output_schema": {"type": "object", "required": ["health_score", "markdown", "json"]},
+      "side_effects": "writes reports under .data/reports/ (or --out)",
+      "money": false,
+      "sends": false
+    },
+    {
+      "name": "gitmri-local",
+      "type": "stdio-cli",
+      "maps_to": "python -m factory mri <path-or-url> [--run-tests] [--json]",
+      "input_schema": {"type": "object", "required": ["target"], "properties": {"target": {"type": "string"}, "run_tests": {"type": "boolean"}}},
+      "output_schema": {"type": "object", "required": ["verdict", "score", "findings"]},
+      "side_effects": "optional test execution of the target repo (--run-tests)",
+      "money": false,
+      "sends": false
+    },
+    {
+      "name": "vaultintel-local",
+      "type": "stdio-cli",
+      "maps_to": "python -m factory vault <path> [--out DIR]",
+      "input_schema": {"type": "object", "required": ["path"], "properties": {"path": {"type": "string"}, "out": {"type": "string"}}},
+      "output_schema": {"type": "object", "required": ["health_score", "notes", "markdown", "json"]},
+      "side_effects": "writes reports under .data/reports/ (or --out)",
+      "money": false,
+      "sends": false
+    },
+    {
+      "name": "rag-local",
+      "type": "stdio-cli",
+      "maps_to": "python -m factory rag <query> [-k N] [--root DIR]",
+      "input_schema": {"type": "object", "required": ["query"], "properties": {"query": {"type": "string"}, "k": {"type": "integer"}, "root": {"type": "string"}}},
+      "output_schema": {"type": "object", "required": ["query", "hits", "context"]},
+      "side_effects": "none (read-only)",
+      "money": false,
+      "sends": false
+    },
+    {
+      "name": "ocr-local",
+      "type": "stdio-cli",
+      "maps_to": "python -m factory ocr <paths...> | --inbox DIR --outbox DIR",
+      "input_schema": {"type": "object", "properties": {"paths": {"type": "array", "items": {"type": "string"}}, "inbox": {"type": "string"}, "outbox": {"type": "string"}}},
+      "output_schema": {"type": "object", "required": ["status", "text", "engine"]},
+      "side_effects": "writes <stem>.ocr.json into outbox when --outbox is set",
+      "money": false,
+      "sends": false
+    },
+    {
+      "name": "dag-local",
+      "type": "stdio-cli",
+      "maps_to": "python -m factory dag <spec.json> [--context JSON]",
+      "input_schema": {"type": "object", "required": ["spec"], "properties": {"spec": {"type": "string"}, "context": {"type": "object"}}},
+      "output_schema": {"type": "object", "required": ["ok", "order", "results"]},
+      "side_effects": "whatever the nodes' actions do — declare per spec",
+      "money": false,
+      "sends": false
+    }
+  ],
+  "external_adapters_required": [
+    {
+      "surface": "vision808-local-ocr (Termux/MCP)",
+      "required_adapter": "adapters/vision808.contract.json — normalize its OFFLINE_FALLBACK output into ocr-local's schema",
+      "status": "PENDING — wire via docs/ARCHITECTURE.md §11/§12"
+    },
+    {
+      "surface": "comms-gate-outbox (Termux/MCP, RSIS808_MANUAL_TAP)",
+      "required_adapter": "adapters/comms-gate.contract.json — send path stays manual-tap; adapter exposes DRAFT ONLY to agents",
+      "status": "PENDING — no agent may send through this adapter, ever"
+    },
+    {
+      "surface": "phone-hands-adb (Termux/MCP)",
+      "required_adapter": "adapters/phone-hands.contract.json — 3-tier approval, destructive-command policy inherited from x-it",
+      "status": "PENDING"
+    },
+    {
+      "surface": "pc-emulator-bridge (Termux/MCP)",
+      "required_adapter": "adapters/pc-emulator.contract.json — read-only observe mode unless manually lifted per session",
+      "status": "PENDING"
+    },
+    {
+      "surface": "composio (SaaS tool broker)",
+      "required_adapter": "adapters/composio.contract.json — COMPOSIO_ALLOWED_TOOLS allow-list; drafts only, never send/spend",
+      "status": "PENDING — needs COMPOSIO_API_KEY + explicit tool allow-list"
+    }
+  ],
+  "hard_rules": [
+    "No adapter, no call. Presence in config/mcp.servers.example.json is not authorization.",
+    "Money movement, payment verification, refunds, legal threats: RSIS808 manual tap. Agents get a preview, the operator gets the tap.",
+    "OFFLINE_FALLBACK must never be silently disabled by an adapter; a fallback event is a BOOMERANG receipt, not a failure.",
+    "Adapters that touch PII must declare retention and encryption at rest in the same file."
+  ]
+}
