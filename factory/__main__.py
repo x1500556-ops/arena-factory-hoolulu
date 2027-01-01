@@ -29,9 +29,14 @@ def main() -> None:
     ocr.add_argument("--inbox", default=None, help="Directory of scans to process")
     ocr.add_argument("--outbox", default=None, help="Directory to write <stem>.ocr.json files")
 
-    rag = sub.add_parser("rag", help="Local cited retrieval over the factory corpus")
+    rag = sub.add_parser("rag", help="Local cited retrieval over the factory corpus (or --root a vault)")
     rag.add_argument("query")
     rag.add_argument("-k", type=int, default=4)
+    rag.add_argument("--root", default=None, help="Alternate corpus root, e.g. an Obsidian vault")
+
+    vault = sub.add_parser("vault", help="VAULT-INTEL — meta intelligence for an Obsidian vault")
+    vault.add_argument("path", help="Path to the vault (folder of markdown notes)")
+    vault.add_argument("--out", default=None, help="Output directory for the .md and .json reports")
 
     dag = sub.add_parser("dag", help="Run a DAG spec (JSON) in topological order")
     dag.add_argument("spec", help="Path to the DAG spec JSON")
@@ -73,9 +78,20 @@ def main() -> None:
         return
 
     if args.cmd == "rag":
+        from pathlib import Path
+
         from factory.rag import answer
 
-        print(json.dumps(answer(args.query, k=args.k), indent=2))
+        print(json.dumps(answer(args.query, k=args.k, root=Path(args.root) if args.root else None), indent=2))
+        return
+
+    if args.cmd == "vault":
+        from factory.vault import scan_vault, write_report
+
+        report = scan_vault(args.path)
+        md_path, json_path = write_report(report, args.out)
+        print(json.dumps({"health_score": report.health_score, "notes": report.notes,
+                          "markdown": str(md_path), "json": str(json_path)}, indent=2))
         return
 
     if args.cmd == "dag":

@@ -45,7 +45,8 @@ def test_scan_repo_healthy(tmp_path):
 
 def test_secret_detection(tmp_path):
     repo = make_repo(tmp_path)
-    (repo / "leak.py").write_text("AWS = 'AKIAIOSFODNN7EXAMPLE'\n")
+    fake_aws_key = "AKIA" + "IOSFODNN7EXAMPLE"  # split so scanners don't flag the fixture itself
+    (repo / "leak.py").write_text(f"AWS = '{fake_aws_key}'\n")
     env = {"PATH": "/usr/bin:/bin:/usr/local/bin",
            "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t",
            "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}

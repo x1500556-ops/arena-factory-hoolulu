@@ -103,12 +103,39 @@ class TfidfIndex:
         return [(self.chunks[idx], score) for idx, score in scored[: max(k, 1)]]
 
 
+def _iter_markdown(base: Path, max_files: int = 2000, max_bytes: int = 256 * 1024):
+    skip_dirs = {".git", ".obsidian", ".trash", "node_modules", "apps", ".venv", "venv", "dist", "build"}
+    count = 0
+    for path in sorted(base.rglob("*.md")):
+        rel = path.relative_to(base)
+        if any(part in skip_dirs or part.startswith(".") for part in rel.parts[:-1]):
+            continue
+        if rel.parts[0] in {"apps", "node_modules", ".venv"}:
+            continue
+        try:
+            if path.stat().st_size > max_bytes:
+                continue
+        except OSError:
+            continue
+        yield path, rel
+        count += 1
+        if count >= max_files:
+            return
+
+
 def default_corpus(root: Path | None = None) -> list[Chunk]:
     base = Path(root) if root else ROOT
+    custom_root = root is not None
     chunks: list[Chunk] = []
 
     def add(source: str, text: str) -> None:
         chunks.extend(chunk_text(doc_id=source, source=source, text=text))
+
+    if custom_root:
+        # Arbitrary corpus root (e.g. an Obsidian vault): chunk every note.
+        for path, rel in _iter_markdown(base):
+            add(str(rel), path.read_text(encoding="utf-8", errors="ignore"))
+        return chunks
 
     readme = base / "README.md"
     if readme.exists():
