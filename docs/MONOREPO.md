@@ -14,7 +14,10 @@ arena-factory-hoolulu/
 │   ├── rag.py            Offline cited RAG (TF-IDF + cosine, [n] citations)
 │   ├── gitintel.py       Meta git intelligence → DFY monitoring brief
 │   ├── gitmri.py         GIT-MRI — final-say verdict: PASS / REVIEW / FAIL
-│   └── ocr.py            OCR inbox → outbox (tesseract, or sidecar fallback)
+│   ├── ocr.py            OCR inbox → outbox (tesseract, or sidecar fallback)
+│   ├── gitmcp.py/gitreverse.py/gitingest.py/gitdiagram.py   X-series git-clone roles
+│   └── mcp_server.py     MCP stdio server — SPINE808 handshake for external clients
+├── adapters/             MCP IO adapter contracts for external MCP servers (placeholders, unverified)
 ├── apps/
 │   ├── x-it/             X-IT — Personal AI Computer Assistant (Next.js, v3.0.0)
 │   ├── x-ist/            x ist — opportunity pipeline dashboard (static)

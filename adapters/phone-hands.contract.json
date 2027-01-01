@@ -1,0 +1,14 @@
+{
+  "name": "phone-hands-adb",
+  "kind": "external-mcp",
+  "maps_to": { "internal_tool": null, "reason": "Device control stays external; the monorepo never holds adb authority." },
+  "input_normalization": "{action: tap|swipe|type|launch|screenshot, target, reason} -> approval request, not execution",
+  "output_normalization": "{request_id, status: 'pending_approval'|'approved'|'rejected', screenshot_b64?}",
+  "requires_env": ["ADB_APPROVAL_REQUIRED=true"],
+  "side_effects": "device input ONLY after operator approval in the x-it three-tier flow",
+  "rsis808": "destructive actions (install/uninstall, settings, payments on device) are always approval-gated; read-only observe mode is the default",
+  "sends": false,
+  "spends": false,
+  "hard_rule": "No autonomous device input. Ever. The approval UI is the control.",
+  "status": "CONTRACT WRITTEN — UNVERIFIED against the live Termux module."
+}

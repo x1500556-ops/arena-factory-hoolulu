@@ -28,7 +28,10 @@ design, not code. Nothing here fakes completeness.
 | VAULT-INTEL + vault-rooted RAG (`factory/vault.py`, `rag --root`) | **IMPLEMENTED + TESTED** | `tests/test_vault.py` · `docs/VAULT.md` |
 | SPINE808 frozen-core manifest + MCP IO tool contracts | **IMPLEMENTED (spec + guard tests)** | `core/SPINE808.json` · `config/mcp.io.contract.json` · `tests/test_spine808.py` · `docs/SPINE808.md` |
 | Avatar mood-pillar assets (fictional persona) | **CONCEPT IMAGES GENERATED** | `assets/avatar/obsidian-avatar-a.png` (bust) · `assets/avatar/obsidian-avatar-b.png` (wide graph) |
-| CI for this repo (`.github/workflows/ci.yml`) | **IMPLEMENTED** | runs pytest on push/PR; `git mri .` → **MRI-PASS 100/100** |
+| X-series git-clone roles (gitmcp/gitreverse/gitingest/gitdiagram) | **IMPLEMENTED + TESTED** | `factory/git{mcp,reverse,ingest,diagram}.py` · `tests/test_xseries.py` |
+| MCP stdio server (SPINE808 handshake) | **IMPLEMENTED + TESTED** | `factory/mcp_server.py` · `tests/test_mcp_server.py` · `python -m factory mcp` |
+| External MCP adapter contracts (5x) | **WRITTEN — UNVERIFIED against live services** | `adapters/*.contract.json` |
+| CI for this repo (`.github/workflows/ci.yml`) | **IMPLEMENTED** | runs pytest + hard secret scan on push/PR; `git mri .` → **MRI-PASS 100/100** |
 | Gemini reasoning + vision bridge | **CONFIGURED (optional, off by default)** | needs `GEMINI_API_KEY`; see §5 |
 | Hermes (`xavierhoolulu13-dotcom/hermes-agent` fork) | **EXTERNAL DEPENDENCY — not vendored** | see §6 |
 | Composio tool broker | **PLANNED** | needs `COMPOSIO_API_KEY`; see §6 |
@@ -302,21 +305,21 @@ is the marketing site and the HTTPS webhook receiver.
 
 ## 12. The gitmcp WebUI wrapper
 
-X-IT is the wrapper. Registration shape for the git intelligence suite as
-local tools callable from the X-IT chat/tool loop:
+X-IT is the wrapper. Register the SPINE808 MCP server as one stdio server —
+`factory/mcp_server.py` implements initialize / tools/list / tools/call over
+newline-delimited JSON-RPC stdio (tested by `tests/test_mcp_server.py`):
 
 ```
 X-IT Settings → MCP / Tools → add stdio server:
-  name: gitintel      command: <factory-venv>/bin/python  args: -m factory gitintel
-  name: gitmri        command: <factory-venv>/bin/python  args: -m factory mri
-  name: ocr808        command: <factory-venv>/bin/python  args: -m factory ocr
+  name: spine808   command: <factory-venv>/bin/python   args: -m factory mcp
 ```
 
-These commands are CLIs today, **not yet MCP stdio servers** — the honest
-gap is a ~100-line JSON-RPC shim (`factory/mcp_server.py`, planned) that
-maps `tools/call` → `scan_repo`/`diagnose`/`scan_image`. I did not ship an
-untested protocol implementation and call it done; the CLI contract above
-is tested and stable, so the shim will be thin.
+It exposes gitintel_scan, gitmri_verdict, vault_scan, rag_query,
+gitmcp_list_docs, gitmcp_get_doc, gitreverse_explain, gitingest_digest,
+gitdiagram_generate, dag_run. It contains **no send/comms/money tools by
+design** — comms stay behind the RSIS808 manual tap (adapters/comms-gate.contract.json).
+External MCP servers require adapters — see `config/mcp.io.contract.json`
+and `adapters/`.
 
 **Own venv per module** (your requirement): `/opt/factory/venvs/{gitintel,
 vision808,comms-gate}/` on the VPS, one per MCP process, created from
@@ -342,8 +345,9 @@ system supervising itself.
   you name the repo.
 
 ### Next steps (in order)
-1. LICENSE decision → MRI-02 green. 2. `factory/mcp_server.py` stdio shim →
-gitmcp wrapper real. 3. `/api/inbox/notes` ingestion endpoint for
+1. LICENSE done (MIT) → MRI-PASS 100/100. 2. `factory/mcp_server.py` shipped and tested.
+3. `/api/inbox/notes` ingestion endpoint for
 Granola/Fathom/Napkin. 4. Gemini vision bridge behind `OFFLINE_FALLBACK`.
 5. Avatar reference sheet + FSM in X-IT. 6. Composio allow-list for Gmail
-+ Drive, drafts only.
++ Drive, drafts only. 7. Verify the five `adapters/*.contract.json` against the
+live services on first call each.

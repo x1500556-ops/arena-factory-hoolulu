@@ -29,6 +29,11 @@ python -m factory dag spec.json       # run a JSON DAG pipeline (topo order, cyc
 python -m factory ocr scan.png        # OCR with honest fallback (tesseract, sidecar, or report)
 python -m factory vault ~/vault       # VAULT-INTEL: orphan/hub/empty-note scan + health score
 python -m factory rag --root ~/vault "question"   # cited answers over your Obsidian vault
+python -m factory gitmcp <repo>       # X-IST: list a repo's docs (--get PATH, --llms-txt)
+python -m factory gitreverse <repo>   # X-ACTLY: backwards commit archaeology -> narrative
+python -m factory gitingest <repo>    # X-EDUS: prompt-ready repo digest (tree + fenced files)
+python -m factory gitdiagram <repo>   # X-PERT: Mermaid import graph (--mermaid)
+python -m factory mcp                 # MCP stdio server — SPINE808 handshake for external clients
 ```
 
 ## Monorepo

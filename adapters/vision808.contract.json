@@ -1,0 +1,14 @@
+{
+  "name": "vision808-local-ocr",
+  "kind": "external-mcp",
+  "maps_to": { "internal_tool": "ocr-local", "fallback_cli": "python -m factory ocr --inbox <dir> --outbox <dir>" },
+  "input_normalization": { "accepts": ["image paths", "inbox directory"], "emits": "scan jobs with source path + outbox dir" },
+  "output_normalization": "{status: ocr|sidecar|unavailable|error, text, engine, width, height, scanned_at}",
+  "requires_env": ["OFFLINE_FALLBACK", "OUTBOX_DIR"],
+  "side_effects": "writes <stem>.ocr.json into OUTBOX_DIR; reads images only",
+  "rsis808": "not applicable — no money, no comms",
+  "sends": false,
+  "spends": false,
+  "offline_rule": "OFFLINE_FALLBACK=true must remain the default. A fallback event is a BOOMERANG receipt, not a silent failure.",
+  "status": "CONTRACT WRITTEN — UNVERIFIED against the live Termux module (xavier's phone). Verify once with a real scan before relying on it."
+}

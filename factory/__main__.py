@@ -38,6 +38,25 @@ def main() -> None:
     vault.add_argument("path", help="Path to the vault (folder of markdown notes)")
     vault.add_argument("--out", default=None, help="Output directory for the .md and .json reports")
 
+    gmcp = sub.add_parser("gitmcp", help="X-IST/GitMCP: list/get repo docs, or an llms.txt digest")
+    gmcp.add_argument("target")
+    gmcp.add_argument("--get", default=None, help="Doc path to print instead of listing")
+    gmcp.add_argument("--llms-txt", action="store_true", help="Print an llms.txt-style index")
+
+    gres = sub.add_parser("gitreverse", help="X-ACTLY/GitReverse: explain a repo backwards from commits")
+    gres.add_argument("target")
+
+    ging = sub.add_parser("gitingest", help="X-EDUS/GitIngest: one prompt-ready digest of a repo")
+    ging.add_argument("target")
+    ging.add_argument("--max-bytes", type=int, default=600_000)
+
+    gdia = sub.add_parser("gitdiagram", help="X-PERT/GitDiagram: Mermaid import graph of a repo")
+    gdia.add_argument("target")
+    gdia.add_argument("--max-edges", type=int, default=120)
+    gdia.add_argument("--mermaid", action="store_true", help="Print only the Mermaid block")
+
+    sub.add_parser("mcp", help="Run the MCP stdio server (SPINE808 tool handshake for external clients)")
+
     dag = sub.add_parser("dag", help="Run a DAG spec (JSON) in topological order")
     dag.add_argument("spec", help="Path to the DAG spec JSON")
     dag.add_argument("--context", default=None, help="Optional JSON object injected as context")
@@ -92,6 +111,44 @@ def main() -> None:
         md_path, json_path = write_report(report, args.out)
         print(json.dumps({"health_score": report.health_score, "notes": report.notes,
                           "markdown": str(md_path), "json": str(json_path)}, indent=2))
+        return
+
+    if args.cmd == "gitmcp":
+        from factory.gitmcp import get_doc, list_docs, llms_txt
+
+        if args.llms_txt:
+            print(llms_txt(args.target))
+        elif args.get:
+            print(get_doc(args.target, args.get)["text"])
+        else:
+            print(json.dumps(list_docs(args.target), indent=2))
+        return
+
+    if args.cmd == "gitreverse":
+        from factory.gitreverse import render_text, reverse_explain
+
+        print(render_text(reverse_explain(args.target)))
+        return
+
+    if args.cmd == "gitingest":
+        from factory.gitingest import digest
+
+        result = digest(args.target, max_bytes=args.max_bytes)
+        print(result["digest"])
+        print(f"\n[files_indexed={result['files_indexed']} files_included={result['files_included']} bytes={result['bytes']}]")
+        return
+
+    if args.cmd == "gitdiagram":
+        from factory.gitdiagram import build_graph
+
+        result = build_graph(args.target, max_edges=args.max_edges)
+        print(result["mermaid"] if args.mermaid else json.dumps(result, indent=2))
+        return
+
+    if args.cmd == "mcp":
+        from factory.mcp_server import main as mcp_main
+
+        mcp_main()
         return
 
     if args.cmd == "dag":

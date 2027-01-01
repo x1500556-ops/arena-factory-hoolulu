@@ -1,0 +1,14 @@
+{
+  "name": "pc-emulator-bridge",
+  "kind": "external-mcp",
+  "maps_to": { "internal_tool": null, "reason": "Host control bridge; monorepo treats it as a window, never as a shell." },
+  "input_normalization": "{action: observe|click|type|scroll, target, reason} -> approval request in observe mode; execution only after approval",
+  "output_normalization": "{session_id, status, screenshot_b64?}",
+  "requires_env": ["DISPLAY"],
+  "side_effects": "desktop input events on the emulated display only",
+  "rsis808": "DISPLAY=:1 VNC bound to tailnet only — never 0.0.0.0. Any binding change is a security-review item.",
+  "sends": false,
+  "spends": false,
+  "hard_rule": "Read-only observe is the default posture; interaction requires per-session approval.",
+  "status": "CONTRACT WRITTEN — UNVERIFIED against the live emulator host."
+}

@@ -7,8 +7,28 @@
       "name": "gitintel-local",
       "type": "stdio-cli",
       "maps_to": "python -m factory gitintel <path-or-url> [--out DIR]",
-      "input_schema": {"type": "object", "required": ["target"], "properties": {"target": {"type": "string"}, "out": {"type": "string"}}},
-      "output_schema": {"type": "object", "required": ["health_score", "markdown", "json"]},
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "target"
+        ],
+        "properties": {
+          "target": {
+            "type": "string"
+          },
+          "out": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "health_score",
+          "markdown",
+          "json"
+        ]
+      },
       "side_effects": "writes reports under .data/reports/ (or --out)",
       "money": false,
       "sends": false
@@ -17,8 +37,28 @@
       "name": "gitmri-local",
       "type": "stdio-cli",
       "maps_to": "python -m factory mri <path-or-url> [--run-tests] [--json]",
-      "input_schema": {"type": "object", "required": ["target"], "properties": {"target": {"type": "string"}, "run_tests": {"type": "boolean"}}},
-      "output_schema": {"type": "object", "required": ["verdict", "score", "findings"]},
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "target"
+        ],
+        "properties": {
+          "target": {
+            "type": "string"
+          },
+          "run_tests": {
+            "type": "boolean"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "verdict",
+          "score",
+          "findings"
+        ]
+      },
       "side_effects": "optional test execution of the target repo (--run-tests)",
       "money": false,
       "sends": false
@@ -27,8 +67,29 @@
       "name": "vaultintel-local",
       "type": "stdio-cli",
       "maps_to": "python -m factory vault <path> [--out DIR]",
-      "input_schema": {"type": "object", "required": ["path"], "properties": {"path": {"type": "string"}, "out": {"type": "string"}}},
-      "output_schema": {"type": "object", "required": ["health_score", "notes", "markdown", "json"]},
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "path"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "out": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "health_score",
+          "notes",
+          "markdown",
+          "json"
+        ]
+      },
       "side_effects": "writes reports under .data/reports/ (or --out)",
       "money": false,
       "sends": false
@@ -37,8 +98,31 @@
       "name": "rag-local",
       "type": "stdio-cli",
       "maps_to": "python -m factory rag <query> [-k N] [--root DIR]",
-      "input_schema": {"type": "object", "required": ["query"], "properties": {"query": {"type": "string"}, "k": {"type": "integer"}, "root": {"type": "string"}}},
-      "output_schema": {"type": "object", "required": ["query", "hits", "context"]},
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "k": {
+            "type": "integer"
+          },
+          "root": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "query",
+          "hits",
+          "context"
+        ]
+      },
       "side_effects": "none (read-only)",
       "money": false,
       "sends": false
@@ -47,8 +131,31 @@
       "name": "ocr-local",
       "type": "stdio-cli",
       "maps_to": "python -m factory ocr <paths...> | --inbox DIR --outbox DIR",
-      "input_schema": {"type": "object", "properties": {"paths": {"type": "array", "items": {"type": "string"}}, "inbox": {"type": "string"}, "outbox": {"type": "string"}}},
-      "output_schema": {"type": "object", "required": ["status", "text", "engine"]},
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "inbox": {
+            "type": "string"
+          },
+          "outbox": {
+            "type": "string"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "status",
+          "text",
+          "engine"
+        ]
+      },
       "side_effects": "writes <stem>.ocr.json into outbox when --outbox is set",
       "money": false,
       "sends": false
@@ -57,9 +164,29 @@
       "name": "dag-local",
       "type": "stdio-cli",
       "maps_to": "python -m factory dag <spec.json> [--context JSON]",
-      "input_schema": {"type": "object", "required": ["spec"], "properties": {"spec": {"type": "string"}, "context": {"type": "object"}}},
-      "output_schema": {"type": "object", "required": ["ok", "order", "results"]},
-      "side_effects": "whatever the nodes' actions do — declare per spec",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "spec"
+        ],
+        "properties": {
+          "spec": {
+            "type": "string"
+          },
+          "context": {
+            "type": "object"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "order",
+          "results"
+        ]
+      },
+      "side_effects": "whatever the nodes' actions do \u2014 declare per spec",
       "money": false,
       "sends": false
     }
@@ -67,28 +194,28 @@
   "external_adapters_required": [
     {
       "surface": "vision808-local-ocr (Termux/MCP)",
-      "required_adapter": "adapters/vision808.contract.json — normalize its OFFLINE_FALLBACK output into ocr-local's schema",
-      "status": "PENDING — wire via docs/ARCHITECTURE.md §11/§12"
+      "required_adapter": "adapters/vision808.contract.json \u2014 normalize its OFFLINE_FALLBACK output into ocr-local's schema",
+      "status": "CONTRACT WRITTEN \u2014 adapters/vision808.contract.json \u2014 UNVERIFIED against the live service; verify on first call"
     },
     {
       "surface": "comms-gate-outbox (Termux/MCP, RSIS808_MANUAL_TAP)",
-      "required_adapter": "adapters/comms-gate.contract.json — send path stays manual-tap; adapter exposes DRAFT ONLY to agents",
-      "status": "PENDING — no agent may send through this adapter, ever"
+      "required_adapter": "adapters/comms-gate.contract.json \u2014 send path stays manual-tap; adapter exposes DRAFT ONLY to agents",
+      "status": "CONTRACT WRITTEN \u2014 adapters/comms-gate.contract.json \u2014 UNVERIFIED against the live service; verify on first call"
     },
     {
       "surface": "phone-hands-adb (Termux/MCP)",
-      "required_adapter": "adapters/phone-hands.contract.json — 3-tier approval, destructive-command policy inherited from x-it",
-      "status": "PENDING"
+      "required_adapter": "adapters/phone-hands.contract.json \u2014 3-tier approval, destructive-command policy inherited from x-it",
+      "status": "CONTRACT WRITTEN \u2014 adapters/phone-hands.contract.json \u2014 UNVERIFIED against the live service; verify on first call"
     },
     {
       "surface": "pc-emulator-bridge (Termux/MCP)",
-      "required_adapter": "adapters/pc-emulator.contract.json — read-only observe mode unless manually lifted per session",
-      "status": "PENDING"
+      "required_adapter": "adapters/pc-emulator.contract.json \u2014 read-only observe mode unless manually lifted per session",
+      "status": "CONTRACT WRITTEN \u2014 adapters/pc-emulator.contract.json \u2014 UNVERIFIED against the live service; verify on first call"
     },
     {
       "surface": "composio (SaaS tool broker)",
-      "required_adapter": "adapters/composio.contract.json — COMPOSIO_ALLOWED_TOOLS allow-list; drafts only, never send/spend",
-      "status": "PENDING — needs COMPOSIO_API_KEY + explicit tool allow-list"
+      "required_adapter": "adapters/composio.contract.json \u2014 COMPOSIO_ALLOWED_TOOLS allow-list; drafts only, never send/spend",
+      "status": "CONTRACT WRITTEN \u2014 adapters/composio.contract.json \u2014 UNVERIFIED against the live service; verify on first call"
     }
   ],
   "hard_rules": [

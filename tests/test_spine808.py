@@ -24,10 +24,14 @@ def test_core_components_exact():
 def test_modules_and_honesty():
     modules = {m["id"]: m for m in SPINE["modules"]}
     assert modules["X-IT"]["status"] == "IMPORTED"
-    # Modules marked NOT FOUND must not claim files that exist.
     for m in modules.values():
-        if m["status"] == "NOT FOUND":
-            assert m["maps_to"] == [], f"{m['id']} claims paths it does not have"
+        assert m["maps_to"], f"{m['id']} claims no implementation paths"
+        for ref in m["maps_to"]:
+            assert (ROOT / ref).exists(), f"{m['id']} -> missing {ref}"
+    # adapter contracts referenced by the MCP IO contract must exist
+    for adapter in MCPIO["external_adapters_required"]:
+        token = adapter["status"].split("adapters/")[1].split(" —")[0].strip()
+        assert (ROOT / "adapters" / token).exists()
 
 
 def test_map_to_paths_exist():
